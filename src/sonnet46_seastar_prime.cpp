@@ -25,6 +25,7 @@
 #include <vector>
 #include <memory>
 
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 static seastar::logger applog("seastar_prime");
@@ -74,6 +75,9 @@ static seastar::future<> write_results_csv_async(const std::string& path,
               });
 
     return seastar::async([path, results = std::move(results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(path).parent_path();
+        if (!parent.empty()) seastar::touch_directory(parent.string()).get();
         auto f = seastar::open_file_dma(path,
             seastar::open_flags::wo | seastar::open_flags::create | seastar::open_flags::truncate).get();
         seastar::file_output_stream_options opts;
@@ -291,7 +295,7 @@ int main(int argc, char** argv) {
     opts
         ("tasks,t", boost::program_options::value<int>()->default_value(4), "Number of tasks")
         ("chunk,n", boost::program_options::value<int>()->default_value(100000), "Size of each partition (max 100000)")
-        ("output,o", boost::program_options::value<std::string>()->default_value("primes.csv"), "Path for the output CSV file")
+        ("output,o", boost::program_options::value<std::string>()->default_value("output/primes.csv"), "Path for the output CSV file")
         ("range-start",
          boost::program_options::value<uint64_t>()->default_value(2),
          "Inclusive lower bound of the prime search range (legacy)")

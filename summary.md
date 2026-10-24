@@ -56,3 +56,31 @@
 
 CSV I/O 时间从 ~91ms 降至 ~86ms（~5% 改善）。改善幅度有限的原因：`file_output_stream` 内部已经做了相同的 4MB dma_write 批量化，主要开销在 CPU 侧的字符串构建上，已逼近 NVMe 顺序写带宽。
 
+
+## 2026-10-24 — C++ 审查修复 + 远端 gemma4 分叉合并 + 0.1.0 发版
+
+### 合并远端分叉
+
+远端 main 领先 3 个提交（gemma4 蛇形 Round-Robin、dma_write 双缓冲、加入 benchmark [9/9]，另有 .wolf/ 框架与脚手架清理）。本地无独有提交，经 stash → 快进 → pop 对齐：gemma4 与远端成果全部保留；prime_bench.cpp 自动合并（远端 [9/9] 与本地改动互补）；CMakeLists 冲突（gemma4 目标 vs enable_testing）双方保留。
+
+### 审查修复（cpp-reviewer：1 HIGH + 3 MEDIUM）
+
+- **[HIGH]** prime_bench 一致性退出码：全部子进程失败时素数计数全 0 彼此"相等"→ 误报一致（exit 0），集成测试门禁失效。修复：`all_of(exit_status == 0)` 守卫。行为级验证：无二进制目录运行 exit=1 + "✗ 失败"
+- create_directories 改 error_code 重载 ×3（sequence/glm5_libfork/minimax_libfork）：非法 `-o` 路径不再 `std::terminate`
+- 恢复 prime_bench 被误删的 `#include <cstdio>`
+- 测试文件：删未用 `<cstring>`、补 `merged.reserve(full.size())`
+
+### 其他变更
+
+- external/seastar、external/libfork 子模块 gitlink 正式入库；.gitmodules URL 由 bgithub.xyz 修正为 github.com
+- .gitignore：external/ 不再整体忽略（子模块化）；新增 .archon/、.skill-forge/ 工具状态目录
+- README 交付物索引补齐 kimi/dk4/gemma4 三程序、结构树补 tests/、新增测试章节
+- 版本号 0.0.1 → 0.1.0（CMakeLists project VERSION）
+
+### 验证
+
+- ninja 增量构建全部目标通过（含 gemma4、tests）
+- 单元测试 1053 checks / 0 failures
+- prime_bench 全失败场景退出码 1（修复前为 0）
+
+

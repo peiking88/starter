@@ -23,6 +23,7 @@
 #include <memory>
 #include <iomanip>
 #include <chrono>
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 namespace po = boost::program_options;
@@ -138,6 +139,9 @@ static seastar::future<> output_results(const std::string& filename,
     std::cout << "========================================" << std::endl;
 
     return seastar::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) seastar::touch_directory(parent.string()).get();
         auto f = seastar::open_file_dma(filename,
             seastar::open_flags::wo | seastar::open_flags::create | seastar::open_flags::truncate).get();
         seastar::file_output_stream_options opts;
@@ -186,7 +190,7 @@ static seastar::future<> seastar_main(const po::variables_map& config) {
         else if (level == "trace") applog.set_level(seastar::log_level::trace);
     }
 
-    std::string output_file = config.count("output") ? config["output"].as<std::string>() : "kimi_seastar_prime.csv";
+    std::string output_file = config.count("output") ? config["output"].as<std::string>() : "output/kimi_seastar_prime.csv";
 
     // Clear per-shard results
     for (size_t i = 0; i < num_cores; ++i) {
@@ -239,7 +243,7 @@ int main(int argc, char** argv) {
     app.add_options()
         ("tasks,t", po::value<int>()->default_value(20), "任务总数")
         ("chunk,n", po::value<int>()->default_value(100000), "每个任务的区间大小")
-        ("output,o", po::value<std::string>()->default_value("kimi_seastar_prime.csv"), "输出CSV文件路径")
+        ("output,o", po::value<std::string>()->default_value("output/kimi_seastar_prime.csv"), "输出CSV文件路径")
         ("log-level,l", po::value<std::string>(), "日志级别 (debug/info/error/trace)");
 
     return app.run(argc, argv, [&app] {

@@ -22,6 +22,7 @@
 #include <chrono>
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
 
 #include "prime_sieve.hpp"
 
@@ -130,6 +131,9 @@ ss::future<> output_results(const std::string& filename, uint64_t max_num, long 
               });
 
     return ss::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) ss::touch_directory(parent.string()).get();
         auto f = ss::open_file_dma(filename,
             ss::open_flags::wo | ss::open_flags::create | ss::open_flags::truncate).get();
         ss::file_output_stream_options opts;
@@ -248,7 +252,7 @@ int main(int argc, char** argv) {
     app.add_options()
         ("tasks,t", po::value<int>()->default_value(20), "任务总数")
         ("chunk,n", po::value<int>()->default_value(100000), "每个任务的区间大小")
-        ("output,o", po::value<std::string>()->default_value("glm5_seastar_prime.csv"), "输出CSV文件路径")
+        ("output,o", po::value<std::string>()->default_value("output/glm5_seastar_prime.csv"), "输出CSV文件路径")
         ("log-level,l", po::value<std::string>(), "日志级别 (debug/info/error/trace)");
 
     return app.run(argc, argv, [&app] {

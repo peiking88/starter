@@ -12,6 +12,9 @@
 | `glm5_seastar_prime` | Seastar | 素数并行计算器 (集中队列模式) |
 | `minimax_seastar_prime` | Seastar | 素数并行计算器 (无锁原子模式) |
 | `sonnet46_seastar_prime` | Seastar | 素数并行计算器 (分段筛法) |
+| `kimi_seastar_prime` | Seastar | 素数并行计算器 (集中队列原子分发) |
+| `dk4_seastar_prime` | Seastar | 素数并行计算器 (async worker 模式) |
+| `gemma4_seastar_prime` | Seastar | 素数并行计算器 (蛇形 Round-Robin 负载均衡) |
 | `glm5_libfork_prime` | libfork | 素数并行计算器 (框架fork-join模式) |
 | `minimax_libfork_prime` | libfork | 素数并行计算器 (线程+协程模式) |
 | `sequence_prime` | 标准库 | 顺序素数计算器 |
@@ -186,6 +189,19 @@ dd if=/dev/zero of=input.dat bs=4096 count=50000
 rm -f input.dat chunk.*
 ```
 
+## 测试
+
+```bash
+# 构建后运行全部测试 (单元 + 集成)
+cd build/release && ctest
+
+# 仅单元测试: 素数筛正确性 (试除法对照 + 已知π(N)值 + 分块交叉验证, 1053项断言)
+./build/release/test_prime_sieve
+
+# 集成测试: 所有实现对相同输入必须产生一致素数总数 (prime_bench 退出码)
+ctest -R prime_bench_integration
+```
+
 ## 技术特性
 
 ### Seastar 程序特性
@@ -218,10 +234,16 @@ rm -f input.dat chunk.*
 │   ├── glm5_seastar_prime.cpp  # Seastar fork-join模式
 │   ├── minimax_seastar_prime.cpp # Seastar工作窃取模式
 │   ├── sonnet46_seastar_prime.cpp # Seastar分段筛法
+│   ├── kimi_seastar_prime.cpp  # Seastar集中队列原子分发
+│   ├── dk4_seastar_prime.cpp   # Seastar async worker模式
+│   ├── gemma4_seastar_prime.cpp # Seastar蛇形Round-Robin
 │   ├── glm5_libfork_prime.cpp  # libfork fork-join模式
 │   ├── minimax_libfork_prime.cpp # libfork工作窃取模式
 │   ├── sequence_prime.cpp      # 顺序计算
 │   └── prime_bench.cpp         # 性能基准测试
+├── tests/
+│   ├── CMakeLists.txt          # 测试构建配置
+│   └── test_prime_sieve.cpp    # 素数筛单元测试 (1053项断言)
 ├── build/
 │   ├── release/            # Release 构建输出
 │   └── debug/              # Debug 构建输出

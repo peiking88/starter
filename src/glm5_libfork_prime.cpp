@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <memory>
 #include <getopt.h>
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 // ============================================================================
@@ -206,6 +207,9 @@ std::unique_ptr<TaskQueue> initTaskQueue(int num_tasks, int chunk_size, int num_
 // 功能函数：输出计算结果到CSV文件
 // ============================================================================
 void outputResults(const std::string& filename) {
+    auto parent = std::filesystem::path(filename).parent_path();
+    std::error_code ec;
+    if (!parent.empty()) std::filesystem::create_directories(parent, ec);
     std::ofstream file(filename);
     if (!file.is_open()) [[unlikely]] {
         std::cerr << "错误: 无法打开输出文件 " << filename << std::endl;
@@ -342,7 +346,7 @@ int main(int argc, char** argv) {
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
 
     // 5. 输出结果到CSV文件
-    std::string output_file = "glm5_libfork_prime.csv";
+    std::string output_file = "output/glm5_libfork_prime.csv";
     outputResults(output_file);
 
     // 6. 打印统计结果

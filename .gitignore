@@ -27,5 +27,9 @@ chunk.*
 # Claude
 .claude/
 
-# Dependencies (clone manually or via submodules)
-external/
+# Dependencies: external/seastar and external/libfork are git submodules
+# (gitlink entries); their contents are managed by their own repositories.
+
+# Tool state
+.archon/
+.skill-forge/

@@ -9,9 +9,9 @@
 #include <chrono>
 #include <iomanip>
 #include <algorithm>
-#include <cstdio>
 #include <cctype>
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
 #include <getopt.h>
 #include <sys/stat.h>
@@ -140,7 +140,8 @@ static void printSeparator(char c = '=', int width = 60) {
     std::cout << std::string(width, c) << std::endl;
 }
 
-static void printResults(const std::vector<BenchmarkResult>& results) {
+// Returns true when all implementations agree on the prime count.
+static bool printResults(const std::vector<BenchmarkResult>& results) {
     printSeparator();
     std::cout << "性能比较结果" << std::endl;
     printSeparator();
@@ -157,7 +158,9 @@ static void printResults(const std::vector<BenchmarkResult>& results) {
     }
     printSeparator('-');
 
-    bool all_consistent = true;
+    // 子进程全部正常退出才算一致：全失败时 primes 全为 0，彼此"相等"会误报通过
+    bool all_consistent = std::all_of(results.begin(), results.end(),
+        [](const BenchmarkResult& r) { return r.exit_status == 0; });
     size_t expected_primes = results[0].primes;
     for (size_t i = 1; i < results.size(); ++i) {
         if (results[i].primes != expected_primes) {
@@ -200,6 +203,7 @@ static void printResults(const std::vector<BenchmarkResult>& results) {
     }
 
     printSeparator();
+    return all_consistent;
 }
 
 int main(int argc, char** argv) {
@@ -271,15 +275,12 @@ int main(int argc, char** argv) {
 
     std::cout << "\n[1/9] 运行 sequence_prime (顺序计算)..." << std::endl;
     results.push_back(runProgram("sequence_prime", base_args));
-    std::rename("sequence_prime.csv", "./output/sequence_prime.csv");
 
     std::cout << "[2/9] 运行 minimax_libfork_prime (libfork工作窃取)..." << std::endl;
     results.push_back(runProgram("minimax_libfork_prime", base_args));
-    std::rename("minimax_libfork_prime.csv", "./output/minimax_libfork_prime.csv");
 
     std::cout << "[3/9] 运行 glm5_libfork_prime (libfork fork-join)..." << std::endl;
     results.push_back(runProgram("glm5_libfork_prime", base_args));
-    std::rename("glm5_libfork_prime.csv", "./output/glm5_libfork_prime.csv");
 
     std::cout << "[4/9] 运行 minimax_seastar_prime (Seastar工作窃取)..." << std::endl;
     auto sargs4 = seastar_args;
@@ -322,7 +323,5 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    printResults(results);
-
-    return 0;
+    return printResults(results) ? 0 : 1;
 }

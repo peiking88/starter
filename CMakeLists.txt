@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(seastar-starter VERSION 0.0.1 LANGUAGES CXX)
+project(seastar-starter VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,3 +57,7 @@ target_link_libraries(dk4_seastar_prime Seastar::seastar)
 
 add_executable(gemma4_seastar_prime src/gemma4_seastar_prime.cpp)
 target_link_libraries(gemma4_seastar_prime Seastar::seastar)
+
+enable_testing()
+add_subdirectory(tests)
+
