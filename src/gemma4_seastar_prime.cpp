@@ -17,6 +17,7 @@
 #include <cstring>
 #include <iostream>
 #include <chrono>
+#include <filesystem>
 
 #include "prime_sieve.hpp"
 
@@ -52,6 +53,9 @@ future<void> save_to_csv(std::vector<TaskResult> results, std::string filename) 
 
     return seastar::async([filename = std::move(filename),
                             results = std::move(results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) touch_directory(parent.string()).get();
         auto f = open_file_dma(filename,
                                open_flags::wo | open_flags::create | open_flags::truncate).get();
 
@@ -139,7 +143,7 @@ int main(int argc, char** argv) {
     app.add_options()
         ("tasks,t", bpo::value<int>()->default_value(20), "任务总数")
         ("chunk,n", bpo::value<int>()->default_value(100000), "每个任务的区间大小")
-        ("output,o", bpo::value<std::string>()->default_value("gemma4_seastar_prime.csv"), "输出CSV文件路径");
+        ("output,o", bpo::value<std::string>()->default_value("output/gemma4_seastar_prime.csv"), "输出CSV文件路径");
 
     return app.run(argc, argv, [&app] {
         global_logger_registry().set_all_loggers_level(log_level::error);
