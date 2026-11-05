@@ -23,6 +23,7 @@
 #include <memory>
 #include <iomanip>
 #include <chrono>
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 namespace po = boost::program_options;
@@ -138,6 +139,9 @@ static seastar::future<> output_results(const std::string& filename,
     std::cout << "========================================" << std::endl;
 
     return seastar::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) seastar::touch_directory(parent.string()).get();
         auto f = seastar::open_file_dma(filename,
             seastar::open_flags::wo | seastar::open_flags::create | seastar::open_flags::truncate).get();
         seastar::file_output_stream_options opts;
@@ -186,7 +190,7 @@ static seastar::future<> seastar_main(const po::variables_map& config) {
         else if (level == "trace") applog.set_level(seastar::log_level::trace);
     }
 
-    std::string output_file = config.count("output") ? config["output"].as<std::string>() : "kimi_seastar_prime.csv";
+    std::string output_file = config.count("output") ? config["output"].as<std::string>() : "output/kimi_seastar_prime.csv";
 
     // Clear per-shard results
     for (size_t i = 0; i < num_cores; ++i) {

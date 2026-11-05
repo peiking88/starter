@@ -230,6 +230,17 @@ dd if=/dev/zero of=input.dat bs=4096 count=50000
 rm -f input.dat chunk.*
 ```
 
+## 测试
+
+构建后运行全部测试（单元 + 集成）：
+
+```bash
+cd build/release && ctest
+```
+
+- **单元测试 `tests/test_prime_sieve.cpp`**：素数筛正确性验证——试除法参照实现对照、已知 π(N) 素数计数值、分块切分与全范围交叉验证、多线程子区间一致性；运行时输出检查总数与失败数，存在失败即非零退出。
+- **集成测试**：`prime_bench -t 4 -n 10000 -c 4`，所有实现对相同输入必须产生一致的素数总数（以退出码判定）。
+
 ## 技术特性
 
 ### Seastar 程序特性
@@ -275,6 +286,9 @@ rm -f input.dat chunk.*
 │   ├── longcat_seastar_prime.cpp # Seastar集中式mutex队列
 │   ├── sequence_prime.cpp        # 顺序计算
 │   └── prime_bench.cpp           # 性能基准测试 (10用例)
+├── tests/
+│   ├── CMakeLists.txt         # 测试构建配置
+│   └── test_prime_sieve.cpp   # 素数筛单元测试
 ├── build/
 │   ├── release/            # Release 构建输出
 │   └── debug/              # Debug 构建输出
@@ -287,21 +301,3 @@ rm -f input.dat chunk.*
 
 Apache License 2.0
 
-### 2026-05-14 08:34:40
-```
- .trae/rules/project_rules.md |  40 ---
- .wolf/OPENWOLF.md            | 135 --------
- .wolf/anatomy.md             | 791 -------------------------------------------
- .wolf/buglog.json            |  41 ---
- .wolf/cerebrum.md            |  36 --
- .wolf/config.json            |  73 ----
- .wolf/cron-manifest.json     |  97 ------
- .wolf/cron-state.json        |  14 -
- .wolf/daemon.log             |   2 -
- .wolf/designqc-report.json   |   6 -
- .wolf/hooks/_session.json    |  12 -
- .wolf/hooks/package.json     |   3 -
- .wolf/hooks/post-read.js     |  69 ----
- .wolf/hooks/post-write.js    | 503 ---------------------------
- .wolf/hooks/pre-read.js      |  80 -----
-```

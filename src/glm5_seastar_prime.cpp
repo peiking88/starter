@@ -22,6 +22,7 @@
 #include <chrono>
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
 
 #include "prime_sieve.hpp"
 
@@ -130,6 +131,9 @@ ss::future<> output_results(const std::string& filename, uint64_t max_num, long 
               });
 
     return ss::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) ss::touch_directory(parent.string()).get();
         auto f = ss::open_file_dma(filename,
             ss::open_flags::wo | ss::open_flags::create | ss::open_flags::truncate).get();
         ss::file_output_stream_options opts;

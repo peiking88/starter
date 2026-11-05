@@ -17,6 +17,7 @@
 #include <cstring>
 #include <iostream>
 #include <chrono>
+#include <filesystem>
 
 #include "prime_sieve.hpp"
 
@@ -52,6 +53,9 @@ future<void> save_to_csv(std::vector<TaskResult> results, std::string filename) 
 
     return seastar::async([filename = std::move(filename),
                             results = std::move(results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) touch_directory(parent.string()).get();
         auto f = open_file_dma(filename,
                                open_flags::wo | open_flags::create | open_flags::truncate).get();
 

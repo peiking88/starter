@@ -15,6 +15,7 @@
 #include <iomanip>
 #include <memory>
 #include <getopt.h>
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 // 全局配置
@@ -183,6 +184,9 @@ std::unique_ptr<TaskQueue> initTaskQueue(int num_tasks, int chunk_size) {
 
 // 输出计算结果到CSV文件
 void outputResults(const std::string& filename) {
+    auto parent = std::filesystem::path(filename).parent_path();
+    std::error_code ec;
+    if (!parent.empty()) std::filesystem::create_directories(parent, ec);
     std::ofstream file(filename);
     if (!file.is_open()) [[unlikely]] {
         std::cerr << "错误: 无法打开输出文件 " << filename << std::endl;

@@ -23,6 +23,7 @@
 #include <cstdlib>
 #include <memory>
 
+#include <filesystem>
 #include "prime_sieve.hpp"
 
 namespace po = boost::program_options;
@@ -159,6 +160,9 @@ seastar::future<> outputResults(const std::string& filename, int num_cores) {
               });
 
     return seastar::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) seastar::touch_directory(parent.string()).get();
         auto f = seastar::open_file_dma(filename,
             seastar::open_flags::wo | seastar::open_flags::create | seastar::open_flags::truncate).get();
         seastar::file_output_stream_options opts;
@@ -236,7 +240,7 @@ seastar::future<> seastar_main(const po::variables_map& config) {
     if (g_num_cores <= 0) g_num_cores = 1;
 
     // 从命令行参数获取输出文件名
-    std::string output_file = "minimax_seastar_prime.csv";
+    std::string output_file = "output/minimax_seastar_prime.csv";
     if (config.count("output")) {
         output_file = config["output"].as<std::string>();
     }

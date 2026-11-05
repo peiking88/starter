@@ -29,3 +29,7 @@ chunk.*
 
 # Dependencies (clone manually or via submodules)
 external/
+
+# Tool state
+.archon/
+.skill-forge/

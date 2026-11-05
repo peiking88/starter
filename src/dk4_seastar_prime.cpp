@@ -22,6 +22,7 @@
 #include <chrono>
 #include <cstdint>
 #include <algorithm>
+#include <filesystem>
 
 #include "prime_sieve.hpp"
 
@@ -113,6 +114,9 @@ static seastar::future<> output_results(const std::string& filename,
     std::cout << "========================================" << std::endl;
 
     return seastar::async([filename, results = std::move(all_results)]() mutable {
+        // 确保输出目录存在（默认路径位于 output/ 下）
+        auto parent = std::filesystem::path(filename).parent_path();
+        if (!parent.empty()) seastar::touch_directory(parent.string()).get();
         auto f = seastar::open_file_dma(filename,
             seastar::open_flags::wo | seastar::open_flags::create | seastar::open_flags::truncate).get();
         seastar::file_output_stream_options opts;
@@ -162,7 +166,7 @@ static seastar::future<> seastar_main(const po::variables_map& config) {
 
     std::string output_file = config.count("output")
         ? config["output"].as<std::string>()
-        : "dk4_seastar_prime.csv";
+        : "output/dk4_seastar_prime.csv";
 
     uint64_t range_start = 2;
     uint64_t range_end = static_cast<uint64_t>(num_tasks) * chunk_size;
