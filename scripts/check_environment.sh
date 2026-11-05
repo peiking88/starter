@@ -56,8 +56,10 @@ else
 fi
 
 origin_url="$(git remote get-url origin 2>/dev/null || true)"
-if [[ "$origin_url" == "https://github.com/peiking88/mootdx.git" ]]; then
-    ok "origin 地址正确"
+# 允许镜像代理前缀（如 ghfast.top）与 SSH 形式，只校验其指向的项目路径
+origin_path="$(printf '%s' "$origin_url" | sed -E 's#^.*github\.com[:/]*##')"
+if [[ "$origin_path" == "peiking88/starter.git" ]]; then
+    ok "origin 地址正确: ${origin_url}"
 else
     fail "origin 地址不正确: ${origin_url:-未设置}"
 fi

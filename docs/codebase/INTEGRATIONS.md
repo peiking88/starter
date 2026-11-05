@@ -8,7 +8,7 @@
 
 | 集成点 | 类型 | 证据 |
 |---|---|---|
-| GitHub（peiking88/mootdx） | Git 远程 + Actions CI | `CLAUDE.md`「必须遵循」、`.github/workflows/build.yml` |
+| GitHub（peiking88/starter） | Git 远程 + Actions CI | `CLAUDE.md`「必须遵循」、`.github/workflows/build.yml` |
 | GitHub 子模块上游 | `https://github.com/scylladb/seastar.git`、`https://github.com/ConorWilliams/libfork.git` | `.gitmodules:1-7` |
 | apt 系统包 | ninja-build、clang 及 Seastar 系统依赖（经 install-dependencies.sh） | `.github/workflows/build.yml:17-19`、`README.md:52-53` |
 | GitHub 访问加速 | 按 `github.com` → `kkgithub.com` → `ghfast.top` 顺序尝试 | `README.md:11`、`CLAUDE.md`「Git 访问」 |

@@ -3,7 +3,7 @@
 ## Git 规范
 
 - 认证方式：使用 `GIT_USERNAME` + `GIT_PASSWORD` 环境变量。
-- 远程仓库：`https://github.com/peiking88/mootdx.git`。
+- 远程仓库：`https://github.com/peiking88/starter.git`。
 - Git 用户：
   - `user.name`: `peiking88`
   - `user.email`: `peiking88@users.noreply.github.com`

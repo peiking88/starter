@@ -5,7 +5,7 @@
 ## 当前项目规范
 
 - 工作过程、生成文档、提交变更说明和 README 统一使用中文。
-- Git 远程仓库：`https://github.com/peiking88/mootdx.git`。
+- Git 远程仓库：`https://github.com/peiking88/starter.git`。
 - Git 认证使用 `GIT_USERNAME` + `GIT_PASSWORD` 环境变量，不提交任何凭据。
 - 禁止把 `http.sslVerify` 设为 `false`，禁止提交 `external/`，禁止修改 `external/` 下的源文件。
 - GitHub 访问按 `https://github.com`、`https://kkgithub.com`、`https://ghfast.top/https://github.com` 顺序尝试。

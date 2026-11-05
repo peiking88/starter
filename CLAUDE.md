@@ -23,7 +23,7 @@
 - 全程使用中文沟通；生成文档、提交说明、README 统一使用中文。
 - Git 用户固定为 `peiking88 <peiking88@users.noreply.github.com>`。
 - Git 认证使用 `GIT_USERNAME` + `GIT_PASSWORD` 环境变量，不把凭据写入仓库。
-- 远程仓库地址使用 `https://github.com/peiking88/mootdx.git`。
+- 远程仓库地址使用 `https://github.com/peiking88/starter.git`。
 - 所有旧 GitHub 镜像域名访问必须替换为 `https://github.com`。
 - 不允许把 `http.sslVerify` 设为 `false`。
 - 不修改 `external/` 下的源文件，不提交 `external/` 内容。
