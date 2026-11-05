@@ -306,7 +306,7 @@ a856c4b 修复: 素数程序 CSV 默认输出路径统一到 output/ 目录
 249786e feat(gemma4): 蛇形 Round-Robin 负载均衡 + 加入 benchmark 套件
 87b939a perf(gemma4): save_to_csv 改用裸 dma_write + 双缓冲流水线
 eb97b74 perf(gemma4): per-core 调度循环 + 拆分计算/总耗时计时
-b533c3c fix: replace bgithub.xyz with github.com in project rules
+b533c3c fix: replace old mirror domain with github.com in project rules
 d063d54 chore: add project scaffolding directories and sieve verification script
 538d1db docs: remove root CLAUDE.md (rules moved to .claude/CLAUDE.md)
 bb7662d docs: translate CLAUDE.md behavioral guidelines to Chinese

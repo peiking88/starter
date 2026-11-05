@@ -68,7 +68,8 @@ else
     warn "Git 环境变量未完整设置: GIT_USERNAME/GIT_PASSWORD"
 fi
 
-if git grep -n "bgithub\\.xyz" -- . ':!external/**' >/tmp/project_bgithub_hits.$$ 2>/dev/null; then
+# 生成物（summary.md、docs/codebase/.codebase-scan.txt）引用 git 历史，其中旧域名为历史提及而非活引用，故排除；其余跟踪文件仍全量检查
+if git grep -n "bgithub\\.xyz" -- . ':!external/**' ':!summary.md' ':!docs/codebase/.codebase-scan.txt' >/tmp/project_bgithub_hits.$$ 2>/dev/null; then
     cat /tmp/project_bgithub_hits.$$
     rm -f /tmp/project_bgithub_hits.$$
     fail "发现旧 GitHub 镜像域名引用"
@@ -77,7 +78,8 @@ else
     ok "未发现旧 GitHub 镜像域名引用"
 fi
 
-if git grep -n "http\\.sslVerify=false" -- . ':!external/**' >/tmp/project_ssl_hits.$$ 2>/dev/null; then
+# 生成文档（docs/codebase/INTEGRATIONS.md）中对规则本身的陈述不算违规，故排除；其余跟踪文件仍全量检查
+if git grep -n "http\\.sslVerify=false" -- . ':!external/**' ':!docs/codebase/INTEGRATIONS.md' >/tmp/project_ssl_hits.$$ 2>/dev/null; then
     cat /tmp/project_ssl_hits.$$
     rm -f /tmp/project_ssl_hits.$$
     fail "发现禁止的 SSL 校验配置"
