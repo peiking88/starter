@@ -1,7 +1,7 @@
 // prime_bench: 素数计算性能基准测试
-// 依次调用外部程序（10 用例）：sequence、minimax_libfork、glm5_libfork、
+// 依次调用外部程序（11 用例）：sequence、minimax_libfork、glm5_libfork、
 // minimax_seastar、glm5_seastar、sonnet46_seastar、kimi_seastar、
-// dk4_seastar、gemma4_seastar、longcat_seastar
+// dk4_seastar、gemma4_seastar、longcat_seastar、qwen4_seastar
 // 使用 fork+execvp 替代 popen，避免 shell 注入
 
 #include <iostream>
@@ -275,56 +275,72 @@ int main(int argc, char** argv) {
 
     std::vector<BenchmarkResult> results;
 
-    std::cout << "\n[1/10] 运行 sequence_prime (顺序计算)..." << std::endl;
+    std::cout << "\n[1/11] 运行 sequence_prime (顺序计算)..." << std::endl;
     results.push_back(runProgram("sequence_prime", base_args));
 
-    std::cout << "[2/10] 运行 minimax_libfork_prime (libfork工作窃取)..." << std::endl;
+    std::cout << "[2/11] 运行 minimax_libfork_prime (libfork工作窃取)..." << std::endl;
     results.push_back(runProgram("minimax_libfork_prime", base_args));
 
-    std::cout << "[3/10] 运行 glm5_libfork_prime (libfork fork-join)..." << std::endl;
+    std::cout << "[3/11] 运行 glm5_libfork_prime (libfork fork-join)..." << std::endl;
     results.push_back(runProgram("glm5_libfork_prime", base_args));
 
-    std::cout << "[4/10] 运行 minimax_seastar_prime (Seastar工作窃取)..." << std::endl;
+    std::cout << "[4/11] 运行 minimax_seastar_prime (Seastar工作窃取)..." << std::endl;
     auto sargs4 = seastar_args;
     sargs4.push_back("-o");
     sargs4.push_back("./output/minimax_seastar_primes.csv");
     results.push_back(runProgram("minimax_seastar_prime", sargs4));
 
-    std::cout << "[5/10] 运行 glm5_seastar_prime (Seastar框架)..." << std::endl;
+    std::cout << "[5/11] 运行 glm5_seastar_prime (Seastar框架)..." << std::endl;
     auto sargs5 = seastar_args;
     sargs5.push_back("-o");
     sargs5.push_back("./output/glm5_seastar_primes.csv");
     results.push_back(runProgram("glm5_seastar_prime", sargs5));
 
-    std::cout << "[6/10] 运行 sonnet46_seastar_prime (Seastar分段筛法)..." << std::endl;
+    std::cout << "[6/11] 运行 sonnet46_seastar_prime (Seastar分段筛法)..." << std::endl;
     auto sargs6 = seastar_args;
     sargs6.push_back("-o");
     sargs6.push_back("./output/sonnet46_seastar_primes.csv");
     results.push_back(runProgram("sonnet46_seastar_prime", sargs6));
 
-    std::cout << "[7/10] 运行 kimi_seastar_prime (Seastar集中式队列)..." << std::endl;
+    std::cout << "[7/11] 运行 kimi_seastar_prime (Seastar集中式队列)..." << std::endl;
     auto sargs7 = seastar_args;
     sargs7.push_back("-o");
     sargs7.push_back("./output/kimi_seastar_primes.csv");
     results.push_back(runProgram("kimi_seastar_prime", sargs7));
 
-    std::cout << "[8/10] 运行 dk4_seastar_prime (Seastar集中式队列+async)..." << std::endl;
+    std::cout << "[8/11] 运行 dk4_seastar_prime (Seastar集中式队列+async)..." << std::endl;
     auto sargs8 = seastar_args;
     sargs8.push_back("-o");
     sargs8.push_back("./output/dk4_seastar_primes.csv");
     results.push_back(runProgram("dk4_seastar_prime", sargs8));
 
-    std::cout << "[9/10] 运行 gemma4_seastar_prime (Seastar Round-Robin分发)..." << std::endl;
+    std::cout << "[9/11] 运行 gemma4_seastar_prime (Seastar Round-Robin分发)..." << std::endl;
     auto sargs9 = seastar_args;
     sargs9.push_back("-o");
     sargs9.push_back("./output/gemma4_seastar_primes.csv");
     results.push_back(runProgram("gemma4_seastar_prime", sargs9));
 
-    std::cout << "[10/10] 运行 longcat_seastar_prime (Seastar集中式mutex队列)..." << std::endl;
+    std::cout << "[10/11] 运行 longcat_seastar_prime (Seastar集中式mutex队列)..." << std::endl;
     auto sargs10 = seastar_args;
     sargs10.push_back("-o");
     sargs10.push_back("./output/longcat_seastar_primes.csv");
     results.push_back(runProgram("longcat_seastar_prime", sargs10));
+
+    // qwen4 的 CLI 与兄弟不同：区间由 --lo/--hi 显式给出（上界含），而非 tasks×chunk 推导；
+    // 其 --chunk-size 是区间大小而非线程数（线程数用 seastar 内建 --smp）。
+    // 兄弟的区间为 [2, tasks*chunk) 半开，故 --hi 传 tasks*chunk - 1 使素数计数一致。
+    // 一律用长名：qwen4 的 -c（chunk-size 别名）与 seastar 内建 --smp 的短名 -c 冲突，短名会报歧义。
+    std::cout << "[11/11] 运行 qwen4_seastar_prime (Seastar 0号核队列+动态领取)..." << std::endl;
+    std::vector<std::string> sargs11 = {
+        "--lo", "2",
+        "--hi", std::to_string(static_cast<uint64_t>(num_tasks) * chunk_size - 1),
+        "--tasks", std::to_string(num_tasks),
+        "--chunk-size", std::to_string(chunk_size),
+        "--smp", std::to_string(num_threads),
+        "--logger-ostream-type", "none",
+        "--output", "./output/qwen4_seastar_primes.csv"
+    };
+    results.push_back(runProgram("qwen4_seastar_prime", sargs11));
 
     if (results.empty()) {
         std::cerr << "错误: 无基准测试结果" << std::endl;

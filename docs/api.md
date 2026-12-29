@@ -38,6 +38,30 @@
 ./build/release/sequence_prime -t 20 -n 100000 -c 4
 ```
 
+### `qwen4_seastar_prime`（CLI 与兄弟不同）
+
+该变体**不适用上表的 `-t/-n/-c/-o` 约定**：区间由 `--lo`/`--hi` 显式给出（**上界含**），而非兄弟的 `tasks × chunk` 半开推导；`--chunk-size` 是**区间大小**而非线程数，线程数用 Seastar 内建 `--smp`。
+
+| 参数 | 含义 | 默认值 |
+|---|---|---|
+| `--lo <N>` | 区间下界（含） | 2 |
+| `--hi <N>` | 区间上界（**含**） | 10000000 |
+| `--tasks <N>` / `-t <N>` | 任务数**下限**；`0` 表示按区间大小自动推导，给小了会被自动抬升并告警 | 0 |
+| `--chunk-size <N>` | 每个任务的区间大小；超过上限 100000 被**静默夹取**，不报错 | 100000 |
+| `--smp <N>` | Seastar 核心数（框架内建，非本程序注册） | 框架默认 |
+| `--output <PATH>` / `-o <PATH>` | 输出 CSV 路径 | `output/qwen4_seastar_prime.csv` |
+| `--prime-log-level <L>` | 本程序日志级别，取 `trace`/`debug`/`info`/`warn`，其余值一律落到 `error` | `error` |
+
+已知缺陷：`-c` 短名**不可用**。它被注册为 `chunk-size` 的别名，与 Seastar 内建 `--smp` 的保留短名 `-c` 冲突，传入即报 `option '-c' is ambiguous` 并以退出码 2 结束。请一律使用 `--chunk-size` 与 `--smp`。
+
+`prime_bench` 采集本程序时传 `--hi = tasks*chunk - 1`：兄弟的 `[2, tasks*chunk)` 是半开区间，本程序 `--hi` 含上界，减 1 后素数计数才与兄弟一致。
+
+示例：
+
+```bash
+./build/release/qwen4_seastar_prime --lo 2 --hi 39999 --tasks 4 --chunk-size 10000 --smp 4 --output output/qwen4.csv
+```
+
 ## `prime_bench`
 
 多实现性能基准测试程序。

@@ -34,8 +34,9 @@ scripts/check_environment.sh
 | `dk4_seastar_prime` | Seastar | 素数并行计算器 (集中式队列+async) |
 | `gemma4_seastar_prime` | Seastar | 素数并行计算器 (蛇形 Round-Robin 分发) |
 | `longcat_seastar_prime` | Seastar | 素数并行计算器 (集中式 mutex 队列) |
+| `qwen4_seastar_prime` | Seastar | 素数并行计算器 (0号核队列+动态领取) |
 | `sequence_prime` | 标准库 | 顺序素数计算器 |
-| `prime_bench` | 标准库 | 多框架性能基准测试 (10 用例) |
+| `prime_bench` | 标准库 | 多框架性能基准测试 (11 用例) |
 
 ## 系统要求
 

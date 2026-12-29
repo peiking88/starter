@@ -27,7 +27,7 @@
 - 格式化: `.clang-format`（Mozilla 风格基线，80 列，`Attach` 大括号）
 - CI: GitHub Actions，PR 触发，Debug/Release 矩阵构建 + `big_file_splitter` 冒烟（`.github/workflows/build.yml`）
 - 环境检查: `scripts/check_environment.sh`（目录/命令/依赖完整性，初始化后必须运行）
-- 版本管理: 根目录 `VERSION` 文件（当前 `2.0.6`），CMake 读取为项目版本（`CMakeLists.txt:4-5`）
+- 版本管理: 根目录 `VERSION` 文件（当前 `2.2.0`），CMake 读取为项目版本（`CMakeLists.txt:3-5`）
 
 ### 4) Key Commands
 
